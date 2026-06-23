@@ -1,0 +1,49 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tv}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tv123}
+      POSTGRES_DB: ${POSTGRES_DB:-trafficverse}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tv} -d ${POSTGRES_DB:-trafficverse}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tv}:${POSTGRES_PASSWORD:-tv123}@db:5432/${POSTGRES_DB:-trafficverse}
+      MODEL_PATH: models/yolo11n.pt
+      DEVICE: cpu
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5500,http://localhost:3000}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ../backend/uploads:/app/uploads
+      - ../backend/evidence:/app/evidence
+      - ../backend/models:/app/models
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    command: >
+      sh -c "python init_db.py && uvicorn main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  pgdata:

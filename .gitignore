@@ -1,0 +1,39 @@
+# Environment / secrets
+.env
+.env.*
+!.env.example
+!deployment/.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+.venv/
+*.egg-info/
+
+# Runtime data — never commit uploaded media, generated evidence, or weights
+trafficverse-backend/backend/uploads/*
+!trafficverse-backend/backend/uploads/.gitkeep
+
+trafficverse-backend/backend/evidence/*
+!trafficverse-backend/backend/evidence/.gitkeep
+
+trafficverse-backend/backend/models/*.pt
+!trafficverse-backend/backend/models/.gitkeep
+
+# Databases
+*.db
+*.sqlite3
+
+# OS / editor noise
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Docker
+deployment/.env

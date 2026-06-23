@@ -1,0 +1,10 @@
+# Dev/test dependencies — NOT installed in the production Docker image
+# (Dockerfile only installs requirements.txt). Install for local
+# development and CI:
+#
+#   pip install -r requirements.txt -r requirements-dev.txt
+
+-r requirements.txt
+
+pytest==8.2.0
+httpx==0.27.0          # required by FastAPI's TestClient
